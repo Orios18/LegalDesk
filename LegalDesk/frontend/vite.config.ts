@@ -9,7 +9,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       // Keep the browser on one origin; the backend checks Origin (research R8).
-      "/api": { target: "http://localhost:8000", changeOrigin: false },
+      // 127.0.0.1, not localhost: Node resolves localhost to ::1, uvicorn listens on IPv4.
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: false },
     },
   },
   test: {

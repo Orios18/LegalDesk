@@ -25,8 +25,36 @@ Course assignment: built with Spec-Driven Development (Spec Kit), extended later
 | Checkpoint A: questions to Rami (Q1–Q4) | ⏭️ Skipped, replaced by working assumptions A6–A9 in the design doc |
 | Design steps 9–16 (architecture → rollout) | ✅ Done (sections 10–18 of the design doc) |
 | Spec Kit installed (`specify init`, Claude integration) | ✅ Done |
-| Spec Kit: constitution | ⬜ Next |
-| Spec Kit: specify → plan → tasks → implement, per feature | ⬜ Not started |
+| Spec Kit: constitution | ✅ Done (v1.0.0) |
+| Feature 001 Foundation (sign-in, users and roles, Access, Audit) | ✅ Implemented on branch `001-foundation` |
+| Features 002–007 | ⬜ Next: 002 Intake |
+
+## Run locally
+Prerequisites: Docker Desktop, Python 3.12 with `uv`, Node.js 20+.
+
+```powershell
+powershell -File backend\scripts\dev.ps1     # .env, PostgreSQL, migrations, seed users
+# terminal 1
+cd backend; $env:DISABLE_SQLALCHEMY_CEXT_RUNTIME='1'; uv run python -m uvicorn app.main:app --reload
+# terminal 2
+cd frontend; npm install; npm run dev        # open http://localhost:5173
+```
+
+Seed users (fictional, demo only): `partner` (managing partner), `admin`, `lawyer`.
+Passwords are the `SEED_PASSWORD_*` values in `.env`.
+
+Tests (the database container must be running):
+```powershell
+cd backend; $env:DISABLE_SQLALCHEMY_CEXT_RUNTIME='1'; uv run python -m pytest
+cd frontend; npm test
+```
+
+> Windows note (Application Control): this machine blocks some downloaded native binaries.
+> - SQLAlchemy is pinned to 2.0 and runs in its pure-Python mode (`DISABLE_SQLALCHEMY_CEXT_RUNTIME=1`).
+> - Tools in the venv run as `python -m <tool>`, because the `.exe` launchers are blocked.
+> - The frontend uses Rollup's WebAssembly build (`overrides` in `frontend/package.json`).
+
+Full validation guide: `specs/001-foundation/quickstart.md`.
 
 ## Build order (one Spec Kit feature each)
 From design doc section 18:

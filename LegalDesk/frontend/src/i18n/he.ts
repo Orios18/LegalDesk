@@ -1,0 +1,117 @@
+// All UI strings, in Hebrew (constitution VI). Components never hard-code text.
+
+export const he = {
+  appName: "LegalDesk",
+  loading: "טוען…",
+  save: "שמירה",
+  cancel: "ביטול",
+  back: "חזרה",
+  reload: "טעינה מחדש",
+  genericError: "אירעה שגיאה. נסו שוב.",
+
+  login: {
+    title: "כניסה למערכת",
+    username: "שם משתמש",
+    password: "סיסמה",
+    submit: "כניסה",
+    invalid: "שם המשתמש או הסיסמה שגויים.",
+    rateLimited: "יותר מדי ניסיונות כושלים. נסו שוב בעוד כרבע שעה.",
+  },
+
+  nav: {
+    home: "דף הבית",
+    users: "משתמשים",
+    audit: "יומן ביקורת",
+    changePassword: "שינוי סיסמה",
+    logout: "יציאה",
+  },
+
+  home: {
+    hello: (name: string) => `שלום, ${name}`,
+    yourRole: "התפקיד שלך:",
+  },
+
+  roles: {
+    managing_partner: "שותף מנהל",
+    admin: "מנהל מערכת",
+    lawyer: "עורך/ת דין",
+  } as Record<string, string>,
+
+  status: {
+    active: "פעיל",
+    disabled: "מושבת",
+  } as Record<string, string>,
+
+  users: {
+    title: "משתמשים",
+    add: "הוספת משתמש",
+    fullName: "שם מלא",
+    username: "שם משתמש",
+    role: "תפקיד",
+    status: "סטטוס",
+    actions: "פעולות",
+    all: "הכול",
+    edit: "עריכה",
+    disable: "השבתה",
+    enable: "הפעלה",
+    empty: "לא נמצאו משתמשים.",
+    newTitle: "משתמש חדש",
+    editTitle: "עריכת משתמש",
+    initialPassword: "סיסמה ראשונית (לפחות 12 תווים)",
+    resetPassword: "איפוס סיסמה",
+    newPassword: "סיסמה חדשה (לפחות 12 תווים)",
+    passwordWasReset: "הסיסמה אופסה. המשתמש נותק מכל החיבורים.",
+    stale: "הנתונים שונו על ידי משתמש אחר. יש לטעון מחדש את הדף.",
+    taken: "שם המשתמש כבר קיים.",
+    saved: "נשמר.",
+  },
+
+  changePassword: {
+    title: "שינוי סיסמה",
+    current: "סיסמה נוכחית",
+    next: "סיסמה חדשה (לפחות 12 תווים)",
+    confirm: "אימות סיסמה חדשה",
+    mismatch: "הסיסמאות אינן תואמות.",
+    wrongCurrent: "הסיסמה הנוכחית שגויה.",
+    done: "הסיסמה שונתה. חיבורים אחרים נותקו.",
+  },
+
+  audit: {
+    title: "יומן ביקורת",
+    time: "זמן",
+    actor: "מבצע",
+    action: "פעולה",
+    target: "יעד",
+    outcome: "תוצאה",
+    filterActor: "מבצע",
+    filterAction: "סוג פעולה",
+    from: "מתאריך",
+    to: "עד תאריך",
+    apply: "סינון",
+    empty: "אין רשומות התואמות לסינון.",
+    prev: "הקודם",
+    next: "הבא",
+    page: (p: number, pages: number) => `עמוד ${p} מתוך ${pages}`,
+    system: "מערכת",
+    unknownCaller: (u: string) => `לא מזוהה (${u})`,
+    actions: {
+      "auth.login_success": "כניסה",
+      "auth.login_failed": "כניסה נכשלה",
+      "auth.login_rate_limited": "כניסה נחסמה (ניסיונות רבים)",
+      "auth.logout": "יציאה",
+      "user.create": "יצירת משתמש",
+      "user.update": "עדכון פרטי משתמש",
+      "user.role_change": "שינוי תפקיד",
+      "user.disable": "השבתת משתמש",
+      "user.enable": "הפעלת משתמש",
+      "user.password_change": "שינוי סיסמה",
+      "user.password_reset": "איפוס סיסמה",
+      "access.denied": "גישה נדחתה",
+    } as Record<string, string>,
+    outcomes: {
+      success: "הצליח",
+      denied: "נדחה",
+      failure: "נכשל",
+    } as Record<string, string>,
+  },
+};

@@ -1,0 +1,240 @@
+/* RTL by default: logical properties only (inline-start/end, block-start/end).
+   Never use left/right, margin-left, padding-right, text-align: left, etc. */
+
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1d2330;
+  --muted: #5f6b7a;
+  --border: #d6dbe1;
+  --accent: #1f4e8c;
+  --accent-text: #ffffff;
+  --error: #b42318;
+  --error-bg: #fdecea;
+  --ok: #1d7a46;
+  --ok-bg: #e7f5ec;
+  --flag-bg: #fff8e6;
+  font-family: "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", Arial, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin-block: 0 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-block: 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 0.75rem;
+  padding-inline: 1.5rem;
+  background: var(--card);
+  border-block-end: 1px solid var(--border);
+}
+
+.topbar nav {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+
+.topbar nav a {
+  text-decoration: none;
+  padding-block: 0.25rem;
+}
+
+.topbar nav a.active {
+  font-weight: 600;
+  border-block-end: 2px solid var(--accent);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.content {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+
+.login {
+  display: grid;
+  place-items: center;
+  min-block-size: 100vh;
+}
+
+.login .card {
+  inline-size: min(24rem, 92vw);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-block-end: 1.25rem;
+  max-inline-size: 32rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+input,
+select {
+  font: inherit;
+  padding-block: 0.45rem;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* LTR fields (usernames, passwords) still line up with the RTL form edge. */
+input[dir="ltr"] {
+  text-align: end;
+}
+
+button,
+.button {
+  font: inherit;
+  cursor: pointer;
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  text-decoration: none;
+  display: inline-block;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--accent);
+}
+
+button.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 0;
+  text-decoration: underline;
+}
+
+.row {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+header.row {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filters {
+  margin-block-end: 1rem;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+th,
+td {
+  text-align: start;
+  padding-block: 0.55rem;
+  padding-inline: 0.75rem;
+  border-block-end: 1px solid var(--border);
+}
+
+/* An LTR cell (username, ids) inside the RTL table stays aligned to the table's start edge. */
+td.start[dir="ltr"] {
+  text-align: end;
+}
+
+th {
+  background: #eef1f5;
+  font-weight: 600;
+}
+
+tr.disabled td {
+  color: var(--muted);
+}
+
+tr.flagged td {
+  background: var(--flag-bg);
+}
+
+td.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.pager {
+  justify-content: center;
+  align-items: center;
+  margin-block-start: 1rem;
+}
+
+.error {
+  color: var(--error);
+  background: var(--error-bg);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  margin: 0;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.notice {
+  color: var(--ok);
+  background: var(--ok-bg);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}

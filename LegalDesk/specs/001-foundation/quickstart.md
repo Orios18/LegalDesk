@@ -15,22 +15,24 @@ How to run the system locally and check that the feature works. Contracts:
 Copy-Item .env.example .env            # demo values; change passwords if you like
 docker compose up -d db                # PostgreSQL 17, creates roles and both databases
 cd backend
+$env:DISABLE_SQLALCHEMY_CEXT_RUNTIME='1'   # see the Windows note in README.md
 uv sync
-uv run alembic upgrade head            # runs as the owner role
-uv run python -m app.seed              # 3 fictional users; safe to run again
-uv run uvicorn app.main:app --reload   # http://localhost:8000
+uv run python -m alembic upgrade head      # runs as the owner role
+uv run python -m app.seed                  # 3 fictional users; safe to run again
+uv run python -m uvicorn app.main:app --reload   # http://127.0.0.1:8000
 # second terminal
 cd frontend
 npm install
 npm run dev                            # http://localhost:5173 (proxies /api)
 ```
 
+`backend/scripts/dev.ps1` runs the first block up to the seed in one step.
 Seed users: `partner`, `admin`, `lawyer`; passwords from `.env` (`SEED_PASSWORD_*`).
 
 ## Automated checks
 
 ```powershell
-cd backend; uv run pytest              # needs the db container running
+cd backend; $env:DISABLE_SQLALCHEMY_CEXT_RUNTIME='1'; uv run python -m pytest   # db container running
 cd frontend; npm test
 ```
 
