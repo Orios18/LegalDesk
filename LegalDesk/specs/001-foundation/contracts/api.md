@@ -9,6 +9,7 @@ configured frontend origin (R8). FastAPI also publishes the generated OpenAPI sc
 
 | Status | Body `code` | When |
 |---|---|---|
+| 400 | `invalid_current_password` | `POST /api/me/password` with a wrong current password |
 | 401 | `not_authenticated` | no session, revoked, idle-expired, or user disabled |
 | 403 | `forbidden` | Access denied (an `access.denied` entry is written) |
 | 403 | `bad_origin` | missing or wrong `Origin` on a state-changing request |
@@ -28,7 +29,7 @@ Error body: `{ "code": str, "message": str (Hebrew), "details": object | null }`
 | `POST /api/auth/login` | `{username, password}` | 200 `Me`, sets cookie | generic 401 `invalid_credentials` for any failure (FR-004); 429 when rate-limited |
 | `POST /api/auth/logout` | — | 204, clears cookie | revokes the session |
 | `GET /api/me` | — | 200 `Me` | |
-| `POST /api/me/password` | `{current_password, new_password}` | 204 | revokes the user's other sessions |
+| `POST /api/me/password` | `{current_password, new_password}` | 204 | revokes the user's other sessions; wrong current password → 400 `invalid_current_password` (not an access denial, no `access.denied` entry) |
 
 `Me` = `{id, full_name, username, role, permissions: string[]}`; `permissions` lists the
 matrix actions the user holds, so the UI can hide controls (never the only protection).

@@ -52,7 +52,7 @@ A session is valid when `revoked_at is null`, `now - last_seen_at ≤ 8h`, and t
 |---|---|---|
 | id | bigint identity PK | |
 | occurred_at | timestamptz | default now() |
-| actor_user_id | bigint FK → users.id, null | null only for sign-in attempts with no matching user |
+| actor_user_id | bigint FK → users.id, null | the signed-in user who acted; null for `auth.login_failed` and `auth.login_rate_limited` (the caller is not authenticated; the account is in `target_*` and `attempted_username`) and for system actions (seed, `details.source = "seed"`) |
 | attempted_username | text null | case-folded; set for `auth.*` entries |
 | action | text | dotted name, e.g. `user.create` (list below) |
 | outcome | text | `success` \| `denied` \| `failure` |

@@ -25,7 +25,7 @@ Anything not listed is denied. Signed-out and disabled users are denied everythi
 
 | Rule | Applies to | Effect |
 |---|---|---|
-| T1 not-self | `user.role_change`, `user.disable` | denied when target = actor (FR-014) |
+| T1 not-self | `user.role_change`, `user.disable`, `user.password_reset` | denied when target = actor (FR-014; own password only via `/api/me/password`, FR-015) |
 | T2 partner-only | any `user.*` write whose target is a managing partner, or whose new role is `managing_partner` | denied unless actor is a managing partner (FR-012) |
 | T3 last-partner | `user.disable`, `user.role_change` away from `managing_partner` | denied if the target is the last active managing partner (FR-013) |
 
