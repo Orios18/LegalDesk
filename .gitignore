@@ -25,3 +25,6 @@ build/
 Thumbs.db
 *.tmp
 *.swp
+
+# Generated knowledge-base index (build with: python -m app.modules.kb.index)
+data/index/

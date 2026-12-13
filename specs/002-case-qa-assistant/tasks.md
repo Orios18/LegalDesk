@@ -24,9 +24,9 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Add `anthropic>=2.20,<3`, `mcp>=2.3,<3` and `tzdata` to `backend/pyproject.toml`, run `uv sync`, and confirm imports in pure-Python mode (research R1)
-- [ ] T002 [P] Add settings `anthropic_api_key` (default ""), `assistant_model` (default `claude-opus-5-5`), `assistant_enabled` (default: true only when a key is set), `assistant_timeout_seconds` (60), `mcp_timeout_seconds` (10), `data_dir` (repo-root `data/`) in `backend/app/config.py`; add the empty `ANTHROPIC_API_KEY=` placeholder and comments to `.env.example`
-- [ ] T003 [P] Create the `data/` tree (`cases/`, `case_system/`, `kb/cases/A-101/`, `kb/cases/B-202/`, `kb/public/`, `index/`) and add `data/index/` to `.gitignore`
+- [x] T001 Add `anthropic>=2.20,<3`, `mcp>=2.3,<3` and `tzdata` to `backend/pyproject.toml`, run `uv sync`, and confirm imports in pure-Python mode (research R1)
+- [x] T002 [P] Add settings `anthropic_api_key` (default ""), `assistant_model` (default `claude-opus-5-5`), `assistant_enabled` (default: true only when a key is set), `assistant_timeout_seconds` (60), `mcp_timeout_seconds` (10), `data_dir` (repo-root `data/`) in `backend/app/config.py`; add the empty `ANTHROPIC_API_KEY=` placeholder and comments to `.env.example`
+- [x] T003 [P] Create the `data/` tree (`cases/`, `case_system/`, `kb/cases/A-101/`, `kb/cases/B-202/`, `kb/public/`, `index/`) and add `data/index/` to `.gitignore`
 
 ---
 
@@ -36,26 +36,26 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 ### Mock data
 
-- [ ] T004 [P] Write `data/cases/registry.json` with A-101 and B-202, fictional Hebrew titles, `lawyer` assigned to both (data-model.md Case.case_id, Case.title, Case.assigned_lawyers)
-- [ ] T005 [P] Write `data/case_system/meetings.json`: A-101 `2030-05-12T10:00` Asia/Jerusalem, B-202 `null` (data-model.md Meeting)
-- [ ] T006 [P] Write the A-101 documents in `data/kb/cases/A-101/`: `contract-signed.md` (signed, p.2 s.4 "תקופת ההודעה המוקדמת היא 30 ימים"), `addendum-signed.md` (signed, p.1 s.2 amends contract s.4 to 45 days and prevails on conflict; `overrides: [{doc_id: A-101-contract, section: "4"}]`), `draft-old.md` (unsigned draft, p.2 s.4 60 days). Each file has several realistic sections on its pages and no payment-terms clause (data-model.md Case document.case_id, .doc_id, .name, .type, .version, .signature_status, .effective_date, .overrides)
-- [ ] T007 [P] Write `data/kb/cases/B-202/contract.md` (signed, p.1 s.4 "תקופת ההודעה המוקדמת היא 90 ימים") with the same front matter fields (data-model.md Case document.*)
+- [x] T004 [P] Write `data/cases/registry.json` with A-101 and B-202, fictional Hebrew titles, `lawyer` assigned to both (data-model.md Case.case_id, Case.title, Case.assigned_lawyers)
+- [x] T005 [P] Write `data/case_system/meetings.json`: A-101 `2030-05-12T10:00` Asia/Jerusalem, B-202 `null` (data-model.md Meeting)
+- [x] T006 [P] Write the A-101 documents in `data/kb/cases/A-101/`: `contract-signed.md` (signed, p.2 s.4 "תקופת ההודעה המוקדמת היא 30 ימים"), `addendum-signed.md` (signed, p.1 s.2 amends contract s.4 to 45 days and prevails on conflict; `overrides: [{doc_id: A-101-contract, section: "4"}]`), `draft-old.md` (unsigned draft, p.2 s.4 60 days). Each file has several realistic sections on its pages and no payment-terms clause (data-model.md Case document.case_id, .doc_id, .name, .type, .version, .signature_status, .effective_date, .overrides)
+- [x] T007 [P] Write `data/kb/cases/B-202/contract.md` (signed, p.1 s.4 "תקופת ההודעה המוקדמת היא 90 ימים") with the same front matter fields (data-model.md Case document.*)
 
 ### Knowledge base
 
-- [ ] T008 [P] Unit tests for the parser in `backend/tests/unit/test_kb_documents.py`: every passage gets page, section, section title, and all document metadata; front matter `case_id` must equal its folder; bad front matter raises
-- [ ] T009 Implement `backend/app/modules/kb/documents.py`: parse JSON front matter, `<!-- page: N -->` and `## סעיף N:` markers (case), `## heading` sections (public) into passages with `passage_id` formats from data-model.md Passage.passage_id
-- [ ] T010 [P] Unit tests for standing in `backend/tests/unit/test_precedence.py`: addendum s.2 `governing`, contract s.4 `superseded` with `superseded_by` = addendum passage, draft `not_binding`, an unsigned document's `overrides` ignored, a newer unsigned draft never `governing` (data-model.md Passage.standing, Passage.superseded_by)
-- [ ] T011 Implement `backend/app/modules/kb/precedence.py` per data-model.md "Standing rules"
-- [ ] T012 Implement `backend/app/modules/kb/index.py`: build `data/index/kb_index.json` (passages + `built_at` + source content hash) and load it; CLI `python -m app.modules.kb.index` prints counts; loading never rebuilds implicitly
-- [ ] T013 [P] Unit tests for retrieval in `backend/tests/unit/test_retrieval.py`: normalization (niqqud, final letters), Hebrew prefix match ("ההודעה" finds "הודעה"), filter by scope before scoring (a B-202 passage with the highest raw score never appears in an A-101 result), counterpart expansion adds the overriding passage, public scope returns only public passages, score-0 query returns nothing
-- [ ] T014 Implement `backend/app/modules/kb/retrieval.py`: `retrieve(scope, question, k=4)` = filter → BM25 over char trigrams + words → top k with score > 0 → add counterparts in the same case (research R4)
+- [x] T008 [P] Unit tests for the parser in `backend/tests/unit/test_kb_documents.py`: every passage gets page, section, section title, and all document metadata; front matter `case_id` must equal its folder; bad front matter raises
+- [x] T009 Implement `backend/app/modules/kb/documents.py`: parse JSON front matter, `<!-- page: N -->` and `## סעיף N:` markers (case), `## heading` sections (public) into passages with `passage_id` formats from data-model.md Passage.passage_id
+- [x] T010 [P] Unit tests for standing in `backend/tests/unit/test_precedence.py`: addendum s.2 `governing`, contract s.4 `superseded` with `superseded_by` = addendum passage, draft `not_binding`, an unsigned document's `overrides` ignored, a newer unsigned draft never `governing` (data-model.md Passage.standing, Passage.superseded_by)
+- [x] T011 Implement `backend/app/modules/kb/precedence.py` per data-model.md "Standing rules"
+- [x] T012 Implement `backend/app/modules/kb/index.py`: build `data/index/kb_index.json` (passages + `built_at` + source content hash) and load it; CLI `python -m app.modules.kb.index` prints counts; loading never rebuilds implicitly
+- [x] T013 [P] Unit tests for retrieval in `backend/tests/unit/test_retrieval.py`: normalization (niqqud, final letters), Hebrew prefix match ("ההודעה" finds "הודעה"), filter by scope before scoring (a B-202 passage with the highest raw score never appears in an A-101 result), counterpart expansion adds the overriding passage, public scope returns only public passages, score-0 query returns nothing
+- [x] T014 Implement `backend/app/modules/kb/retrieval.py`: `retrieve(scope, question, k=4)` = filter → BM25 over char trigrams + words → top k with score > 0 → add counterparts in the same case (research R4)
 
 ### Case registry and access
 
-- [ ] T015 [P] Implement `backend/app/modules/cases_registry/__init__.py`: load `registry.json`, `get_case(case_id)`, `cases_for(user)` (data-model.md Case.assigned_lawyers)
-- [ ] T016 Add `ASSISTANT_CASE_ASK` (`{P: ALL, L: ASSIGNED}`) and `ASSISTANT_PUBLIC_ASK` (everyone) to `backend/app/modules/access/matrix.py`, and a rule in `backend/app/modules/access/rules.py` that resolves the lawyer `assigned_cases` scope against the registry for resource type `case` (contracts/access-matrix.md)
-- [ ] T017 [P] Contract tests in `backend/tests/contract/test_assistant_access.py`: partner any case allowed; lawyer assigned case allowed, unassigned case (registry fixture) denied; admin case denied; all three roles allowed public; update `backend/tests/contract/test_access_matrix.py` for the new rows
+- [x] T015 [P] Implement `backend/app/modules/cases_registry/__init__.py`: load `registry.json`, `get_case(case_id)`, `cases_for(user)` (data-model.md Case.assigned_lawyers)
+- [x] T016 Add `ASSISTANT_CASE_ASK` (`{P: ALL, L: ASSIGNED}`) and `ASSISTANT_PUBLIC_ASK` (everyone) to `backend/app/modules/access/matrix.py`, and a rule in `backend/app/modules/access/rules.py` that resolves the lawyer `assigned_cases` scope against the registry for resource type `case` (contracts/access-matrix.md)
+- [x] T017 [P] Contract tests in `backend/tests/contract/test_assistant_access.py`: partner any case allowed; lawyer assigned case allowed, unassigned case (registry fixture) denied; admin case denied; all three roles allowed public; update `backend/tests/contract/test_access_matrix.py` for the new rows
 
 ### MCP server and client
 

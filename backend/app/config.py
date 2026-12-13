@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _LEGALDESK_ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +33,21 @@ class Settings(BaseSettings):
     seed_password_partner: str = ""
     seed_password_admin: str = ""
     seed_password_lawyer: str = ""
+
+    # Feature 002: Case Q&A Assistant. The key lives only in .env (never committed).
+    anthropic_api_key: str = ""
+    assistant_model: str = "claude-opus-5-5"
+    # None means "on when a key is configured" (constitution V).
+    assistant_enabled_override: bool | None = Field(default=None, alias="ASSISTANT_ENABLED")
+    assistant_timeout_seconds: float = 60.0
+    mcp_timeout_seconds: float = 10.0
+    data_dir: Path = _LEGALDESK_ROOT / "data"
+
+    @property
+    def assistant_enabled(self) -> bool:
+        if self.assistant_enabled_override is not None:
+            return self.assistant_enabled_override and bool(self.anthropic_api_key)
+        return bool(self.anthropic_api_key)
 
 
 @lru_cache

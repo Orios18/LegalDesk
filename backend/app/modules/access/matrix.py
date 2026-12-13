@@ -38,10 +38,14 @@ class Action(enum.StrEnum):
     DOCUMENT_READ = "document.read"
     AI_SUMMARY_REQUEST = "ai_summary.request"
 
+    # Feature 002: Case Q&A Assistant (specs/002-case-qa-assistant/contracts/access-matrix.md)
+    ASSISTANT_CASE_ASK = "assistant.case_ask"
+    ASSISTANT_PUBLIC_ASK = "assistant.public_ask"
+
 
 class Scope(enum.StrEnum):
     ALL = "all"
-    ASSIGNED_CASES = "assigned_cases"  # enforced by the Cases feature (I7)
+    ASSIGNED_CASES = "assigned_cases"  # I7: enforced by access rules.t4_assigned_case
 
 
 P, AD, L = Role.MANAGING_PARTNER, Role.ADMIN, Role.LAWYER
@@ -87,6 +91,9 @@ MATRIX: dict[Action, dict[Role, Scope]] = {
     Action.DOCUMENT_UPLOAD: _staff_and_assigned_lawyer(),
     Action.DOCUMENT_READ: _staff_and_assigned_lawyer(),
     Action.AI_SUMMARY_REQUEST: {P: ALL, L: ASSIGNED},
+    # Feature 002
+    Action.ASSISTANT_CASE_ASK: {P: ALL, L: ASSIGNED},
+    Action.ASSISTANT_PUBLIC_ASK: _everyone(),
 }
 
 

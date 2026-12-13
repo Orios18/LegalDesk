@@ -12,13 +12,16 @@ from app.modules.access.matrix import MATRIX, Action, Scope, scope_for
 from app.modules.access.service import can
 from app.modules.users.models import Role
 
-CONTRACT = (
-    Path(__file__).resolve().parents[3]
-    / "specs"
-    / "001-foundation"
-    / "contracts"
-    / "access-matrix.md"
-)
+SPECS = Path(__file__).resolve().parents[3] / "specs"
+CONTRACT = SPECS / "001-foundation" / "contracts" / "access-matrix.md"
+# Feature 002 extends the matrix in its own contract file, with words instead of symbols.
+CONTRACT_002 = SPECS / "002-case-qa-assistant" / "contracts" / "access-matrix.md"
+CELL_002 = {
+    "all cases": Scope.ALL,
+    "assigned cases only": Scope.ASSIGNED_CASES,
+    "yes": Scope.ALL,
+    "— (denied)": None,
+}
 COLUMNS = (Role.MANAGING_PARTNER, Role.ADMIN, Role.LAWYER)
 CELL = {"✓": Scope.ALL, "A": Scope.ASSIGNED_CASES, "": None}
 
@@ -35,12 +38,20 @@ def _contract_matrix() -> dict[str, dict[Role, Scope]]:
         roles = {role: CELL[cells[i + 1]] for i, role in enumerate(COLUMNS) if CELL[cells[i + 1]]}
         for action in actions:
             rows[action] = roles
+    for line in CONTRACT_002.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        (action,) = re.findall(r"`([a-z_.]+)`", cells[0])
+        roles = {role: CELL_002[cells[i + 1]] for i, role in enumerate(COLUMNS)}
+        rows[action] = {role: scope for role, scope in roles.items() if scope}
     return rows
 
 
 def test_contract_parses():
     contract = _contract_matrix()
     assert "auth.login" in contract and "ai_summary.request" in contract
+    assert "assistant.case_ask" in contract and "assistant.public_ask" in contract
     assert len(contract) >= 25
 
 

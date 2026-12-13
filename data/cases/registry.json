@@ -1,0 +1,15 @@
+{
+  "_note": "Mock case registry (fictional practice data for the course project).",
+  "cases": [
+    {
+      "case_id": "A-101",
+      "title": "דנה לוי נ' אופק מערכות בע\"מ (בדוי)",
+      "assigned_lawyers": ["lawyer"]
+    },
+    {
+      "case_id": "B-202",
+      "title": "יוסי מזרחי נ' גלבוע לוגיסטיקה בע\"מ (בדוי)",
+      "assigned_lawyers": ["lawyer"]
+    }
+  ]
+}

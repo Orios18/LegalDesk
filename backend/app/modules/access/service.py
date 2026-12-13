@@ -24,6 +24,7 @@ def can(
     *,
     db: Session | None = None,
     new_role: Role | None = None,
+    case_id: str | None = None,
 ) -> Decision:
     if user is None:
         return Decision(False, "not_authenticated")
@@ -41,6 +42,7 @@ def can(
         rules.t1_not_self(user, action, target),
         rules.t2_partner_only(user, action, target, new_role),
         rules.t3_last_partner(db, action, target, new_role),
+        rules.t4_assigned_case(user, action, scope, case_id),
     ):
         if reason is not None:
             return Decision(False, reason)
@@ -54,13 +56,15 @@ def ensure(
     *,
     db: Session | None = None,
     new_role: Role | None = None,
+    case_id: str | None = None,
 ) -> Decision:
-    decision = can(user, action, target, db=db, new_role=new_role)
+    decision = can(user, action, target, db=db, new_role=new_role, case_id=case_id)
     if not decision.allowed:
-        raise Forbidden(
-            str(action),
-            decision.reason,
-            target_type="user" if target is not None else None,
-            target_id=target.id if target is not None else None,
-        )
+        if case_id is not None:
+            target_type, target_id = "case", case_id
+        elif target is not None:
+            target_type, target_id = "user", target.id
+        else:
+            target_type, target_id = None, None
+        raise Forbidden(str(action), decision.reason, target_type=target_type, target_id=target_id)
     return decision

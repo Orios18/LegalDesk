@@ -6,7 +6,8 @@ Each rule returns a denial reason, or None when it does not object.
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modules.access.matrix import Action
+from app.modules import cases_registry
+from app.modules.access.matrix import Action, Scope
 from app.modules.users.models import Role, User, UserStatus
 
 USER_WRITE_ACTIONS = {
@@ -62,4 +63,20 @@ def t3_last_partner(
     ).all()
     if target.id in active_ids and len(active_ids) <= 1:
         return "last_partner"
+    return None
+
+
+# Actions whose resource is one case (feature 002).
+CASE_ACTIONS = {Action.ASSISTANT_CASE_ASK}
+
+
+def t4_assigned_case(actor: User, action: Action, scope: Scope, case_id: str | None) -> str | None:
+    """I7: a lawyer (scope ``assigned_cases``) may act only on cases assigned to them in the mock
+    case registry. Ids from the request are never proof of access on their own."""
+    if action not in CASE_ACTIONS:
+        return None
+    if case_id is None:
+        return "case_required"
+    if scope == Scope.ASSIGNED_CASES and not cases_registry.is_assigned(actor.username, case_id):
+        return "not_assigned"
     return None
