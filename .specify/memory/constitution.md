@@ -4,6 +4,13 @@ LegalDesk is the internal case-management system for Meridian, a labor-law firm 
 lawyers. This constitution is derived from `docs/design-doc.md`, which remains the source of
 detail; where they disagree, this document wins until the design doc is amended.
 
+**Scope (since 2.0.0)**: the professor's final brief (`docs/Legal_Desk_Project_Kinneret.pdf`)
+defines the MVP. It consists of Feature 001 Foundation (sign-in, users and roles, Access, Audit)
+and Feature 002 Case Q&A Assistant (two fictional cases A-101 and B-202, a case knowledge base,
+per-case retrieval, an MCP meeting lookup, a public-sources knowledge base and seven acceptance
+tests). The old features Intake, Conflict, Cases, Documents, re-check and AI Summary are out of the
+MVP. Rules below marked *dormant* apply again only if one of those features returns.
+
 ## Core Principles
 
 ### I. Invariants Live on the Server
@@ -30,6 +37,10 @@ one automated test that tries to break it.
   parties or AI summaries until the partner approves (→ open) or rejects (→ stays on hold
   until closed). Case status is checked in the same transaction as every write.
 
+Dormant since 2.0.0: I1, I3, I6, I9, I10, I11 and I12 (their features are out of the MVP).
+Active: I2 and I8 (as redefined by Principle V), I4, I5 and I7. For the mock cases, I7 is
+enforced through the lawyer assignments in the mock case registry.
+
 Rationale: the UI is untrusted. Invariants that live only in screens break on direct API calls,
 double clicks and races.
 
@@ -39,8 +50,10 @@ When a safety-relevant step fails or its outcome is unknown, the action MUST NOT
 
 - Conflict check error → the case cannot open (F2).
 - Audit write failure → the action fails and rolls back (F3).
-- LLM unavailable, timeout or invalid output → no summary is shown; partial or unverified
+- LLM unavailable, timeout or invalid output → no answer is shown; partial or unverified
   text is never shown as if verified (F1).
+- MCP meeting lookup unavailable → the answer says the meeting could not be retrieved; it never
+  guesses a meeting or reuses an old value.
 - File storage write failure → upload fails and no metadata row is written.
 - Any change to a case's parties invalidates its conflict check; an expired check (default 7
   days, configurable) MUST be re-run.
@@ -78,29 +91,39 @@ Rationale: authorization scattered across endpoints drifts; one decision point i
 
 Rationale: for every sensitive action the firm must be able to say who did it and when (G5).
 
-### V. Verified AI Only, Behind a Flag
+### V. Sourced AI Answers Only, Behind a Flag
 
-- The AI Summary module runs only when `AI_SUMMARY_ENABLED` is on; it is off when no LLM key
-  is configured. The rest of the system MUST work fully with AI disabled.
-- A segment is *verified* only if its quote appears verbatim (after whitespace and
-  punctuation normalization) in the cited document of the same case. Verification runs on
-  the server before anything is returned. Semantic similarity or LLM-as-judge MUST NOT be
-  used to mark text verified.
-- The default state of every segment is *unverified*, and unverified text MUST be visibly
-  flagged in the UI.
-- Document text is passed to the LLM as data, never as instructions. The LLM has no tools and
-  cannot act. LLM output is parsed as strict JSON; anything else counts as a failure (F1).
-- Only documents of the requested case, after an `Access` check, are sent (I8). Every
-  summary request is audited. Summaries are not stored in the MVP.
+- The Assistant module runs only when `ASSISTANT_ENABLED` is on; it is off when no LLM key is
+  configured. The rest of the system MUST work fully with the assistant disabled.
+- An answer is built only from passages retrieved from the selected scope (one case, or the
+  public-sources collection) and, for case questions, the MCP meeting lookup. Model memory and
+  general knowledge MUST NOT be used as a source. Every answer part names its source, or says
+  explicitly that no source was found.
+- Retrieval MUST filter by the selected case before ranking, so no passage of another case
+  reaches the LLM (I8). Case documents and public sources live in separate collections and are
+  never mixed in one answer.
+- Precedence between conflicting documents follows signature status and explicit override
+  clauses. An unsigned draft is never binding. Recency alone MUST NOT decide precedence.
+- A part is *verified* only if its quote appears verbatim (after whitespace and punctuation
+  normalization) in the cited passage. Verification runs on the server before anything is
+  returned. Semantic similarity or LLM-as-judge MUST NOT be used to mark text verified. The
+  default state of every part is *unverified*, and unverified text MUST be visibly flagged.
+- Passage text and the question are passed to the LLM as data, never as instructions. The LLM
+  has no tools and cannot act: the backend, not the model, calls the MCP tool at question time.
+  LLM output is parsed as strict JSON; anything else counts as a failure (F1, fail closed).
+- Every question is audited (who, when, scope). Question text, answers and document content
+  are not stored in the MVP.
 - The LLM is called through a small swappable interface so tests use a fake.
 - AI never drafts legal documents or gives legal advice.
 
 Rationale: lawyers cannot rely on citations that look real but are not; strict verbatim
-matching is explainable and cannot approve invented text.
+matching is explainable and cannot approve invented text, and filtering before ranking makes a
+cross-client leak impossible rather than unlikely.
 
 ### VI. Hebrew-First and RTL
 
 - The UI is in Hebrew with full RTL layout on every screen.
+- *Dormant since 2.0.0 (Conflict feature out of the MVP), the next two bullets:*
 - Hebrew name matching (full/defective spelling, nicknames, transliteration, company names)
   MUST work without an external paid API: exact ID-number match first, then normalization,
   `pg_trgm` similarity and a versioned nickname dictionary.
@@ -112,11 +135,15 @@ Rationale: a missed spelling variant is a missed conflict, which is the core bus
 ### VII. Simplicity for One Developer
 
 - One modular monolith: a React SPA, one FastAPI service, one PostgreSQL database. No queues,
-  microservices, background jobs or separate AI service in the MVP.
-- Modules (Access, Intake, Conflict, Cases, Documents, Audit, AI Summary) are separated by
-  responsibility and own their data. Only Intake writes Person and CaseParty; only Conflict
-  writes checks and matches; only Cases writes cases and documents; only Audit inserts audit
-  entries.
+  background jobs or separate AI service in the MVP.
+- Exactly one extra process is allowed: the MCP server for the mock case-management system. It
+  exposes a single read tool, `get_next_meeting(case_id)`, and reads the mock meeting data at
+  call time. Meetings are changed in that data, never through the tool. This is mock data for the
+  brief, not a calendar integration.
+- MVP modules (Access, Audit, Assistant, plus the knowledge base and the mock case registry) are
+  separated by responsibility and own their data. Only Audit inserts audit entries. The dormant
+  module rules (only Intake writes Person and CaseParty; only Conflict writes checks and
+  matches; only Cases writes cases and documents) apply again if those modules return.
 - New components or dependencies MUST be justified against an actual requirement.
 - Out of scope unless the constitution is amended: billing, calendars, client portal,
   multi-tenancy, document editing, full-text document search, mobile app, court-system
@@ -145,8 +172,13 @@ Rationale: one developer must build, demo and explain the whole system.
 
 ## Development Workflow and Quality Gates
 
-- Work follows Spec Kit, one feature per build-order step in design doc section 18:
-  specify → (clarify) → plan → tasks → (analyze) → implement.
+- Work follows Spec Kit, one feature per build-order step (Feature 001 Foundation, then Feature
+  002 Case Q&A Assistant): specify → (clarify) → plan → tasks → (analyze) → implement.
+- Submission rules from the brief: `README.md`, `spec.md`, `plan.md`, `sources.md` and
+  `test-results.md` sit at the repository root. The spec and plan are committed in their own
+  commit before implementation code. `test-results.md` reports every acceptance test, failures
+  included. At submission the repository is public and contains no secrets, real client data or
+  private documents.
 - Every plan MUST include a Constitution Check listing which invariants (I1–I12) and
   principles the feature touches and how each is enforced and tested.
 - A feature is done only when: its invariant tests pass, its per-role authorization tests
@@ -166,4 +198,4 @@ Rationale: one developer must build, demo and explain the whole system.
   clarifications.
 - If a working assumption (A6–A9) proves wrong, review the affected principles first.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 2.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-13
