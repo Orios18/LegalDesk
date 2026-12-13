@@ -76,6 +76,34 @@ class RateLimited(AppError):
     )
 
 
+class CaseNotFound(AppError):
+    status_code, code, message = 404, "case_not_found", "התיק לא נמצא."
+
+
+class AssistantDisabled(AppError):
+    status_code, code, message = (
+        503,
+        "assistant_disabled",
+        "העוזר אינו מוגדר (לא הוגדר מפתח למודל השפה).",
+    )
+
+
+class AssistantFailed(AppError):
+    status_code, code, message = (
+        502,
+        "assistant_failed",
+        "לא ניתן היה להפיק תשובה מבוססת מקורות. אפשר לנסות שוב.",
+    )
+
+
+class KnowledgeBaseMissing(AppError):
+    status_code, code, message = (
+        503,
+        "kb_index_missing",
+        "אינדקס מאגר הידע לא נבנה. יש להריץ: uv run python -m app.modules.kb.index",
+    )
+
+
 def _body(code: str, message: str, details: Any = None) -> dict[str, Any]:
     return {"code": code, "message": message, "details": details}
 

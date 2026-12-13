@@ -59,20 +59,20 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 ### MCP server and client
 
-- [ ] T018 [P] Implement `backend/app/case_system/store.py`: read `meetings.json` fresh on every call, write atomically; build the tool result with `zoneinfo` offset and the `display` text (contracts/mcp-tool.md; data-model.md Meeting)
-- [ ] T019 Implement `backend/app/case_system/mcp_server.py` with `MCPServer("legaldesk-case-system")` and the single tool `get_next_meeting(case_id)`; the module imports nothing from the app's DB code (research R2)
-- [ ] T020 [P] Implement `backend/app/case_system/set_meeting.py` (CLI: `<case_id> <YYYY-MM-DDTHH:MM>` or `--none`) and `backend/app/case_system/check_meeting.py` (tiny MCP client CLI printing the tool result)
-- [ ] T021 Implement `backend/app/modules/assistant/meetings.py`: `get_next_meeting(case_id)` via `mcp.Client(StdioServerParameters(command=sys.executable, args=["-m", "app.case_system.mcp_server"], cwd=backend))`, timeout `mcp_timeout_seconds`, any error → `status = "unavailable"`
-- [ ] T022 [P] Integration test `backend/tests/integration/test_mcp_meetings.py`: spawn the real server against a temp `meetings.json`; A-101 scheduled with `+03:00` offset; B-202 `none`; unknown `unknown_case`; tool list contains only `get_next_meeting`; bad server command → `unavailable`
+- [x] T018 [P] Implement `backend/app/case_system/store.py`: read `meetings.json` fresh on every call, write atomically; build the tool result with `zoneinfo` offset and the `display` text (contracts/mcp-tool.md; data-model.md Meeting)
+- [x] T019 Implement `backend/app/case_system/mcp_server.py` with `MCPServer("legaldesk-case-system")` and the single tool `get_next_meeting(case_id)`; the module imports nothing from the app's DB code (research R2)
+- [x] T020 [P] Implement `backend/app/case_system/set_meeting.py` (CLI: `<case_id> <YYYY-MM-DDTHH:MM>` or `--none`) and `backend/app/case_system/check_meeting.py` (tiny MCP client CLI printing the tool result)
+- [x] T021 Implement `backend/app/modules/assistant/meetings.py`: `get_next_meeting(case_id)` via `mcp.Client(StdioServerParameters(command=sys.executable, args=["-m", "app.case_system.mcp_server"], cwd=backend))`, timeout `mcp_timeout_seconds`, any error → `status = "unavailable"`
+- [x] T022 [P] Integration test `backend/tests/integration/test_mcp_meetings.py`: spawn the real server against a temp `meetings.json`; A-101 scheduled with `+03:00` offset; B-202 `none`; unknown `unknown_case`; tool list contains only `get_next_meeting`; bad server command → `unavailable`
 
 ### Answer writer and verification
 
-- [ ] T023 [P] Unit tests in `backend/tests/unit/test_verification.py`: exact quote verified; quote with different punctuation/whitespace verified; invented quote unverified; passage id not in the sent set → part dropped with a `not_found` note; meeting part verified against `display`; meeting part in public scope rejected (contracts/llm-answer.md)
-- [ ] T024 Implement `backend/app/modules/assistant/verification.py` per contracts/llm-answer.md "Server-side handling"
-- [ ] T025 Implement `backend/app/modules/assistant/llm.py`: `AnswerWriter` protocol, Pydantic `RawAnswer` schema, prompt builder (system prompt + data blocks), `ClaudeWriter` using `client.messages.parse(..., output_format=RawAnswer)` with stop-reason and typed-error handling (research R3; enable the server-side refusal fallback only if the SDK accepts it with structured output), and a scriptable `FakeWriter` that records the request it received
-- [ ] T026 Implement `backend/app/modules/assistant/service.py`: `ask(db, user, scope, question)` = access check → retrieve → (case) MCP meeting → writer → verify → audit `assistant.ask` in the request transaction (data-model.md Audit entry) → `Answer`; disabled → `AssistantDisabled`; writer failure → audit `failure` separately and raise `AssistantFailed`
-- [ ] T027 Implement `backend/app/api/assistant.py` (`GET /api/assistant/scopes`, `POST /api/assistant/ask`, validation and error codes per contracts/api.md) and register it in `ROUTERS` in `backend/app/main.py`
-- [ ] T028 [P] Integration tests in `backend/tests/integration/test_assistant_api.py`: per-role allow/deny, 422 on empty and 1001-char questions, 404 unknown case, 503 when disabled, 502 when the writer raises or returns bad output, audit entry written with counts and without question text, writer receives no tools
+- [x] T023 [P] Unit tests in `backend/tests/unit/test_verification.py`: exact quote verified; quote with different punctuation/whitespace verified; invented quote unverified; passage id not in the sent set → part dropped with a `not_found` note; meeting part verified against `display`; meeting part in public scope rejected (contracts/llm-answer.md)
+- [x] T024 Implement `backend/app/modules/assistant/verification.py` per contracts/llm-answer.md "Server-side handling"
+- [x] T025 Implement `backend/app/modules/assistant/llm.py`: `AnswerWriter` protocol, Pydantic `RawAnswer` schema, prompt builder (system prompt + data blocks), `ClaudeWriter` using `client.messages.parse(..., output_format=RawAnswer)` with stop-reason and typed-error handling (research R3; enable the server-side refusal fallback only if the SDK accepts it with structured output), and a scriptable `FakeWriter` that records the request it received
+- [x] T026 Implement `backend/app/modules/assistant/service.py`: `ask(db, user, scope, question)` = access check → retrieve → (case) MCP meeting → writer → verify → audit `assistant.ask` in the request transaction (data-model.md Audit entry) → `Answer`; disabled → `AssistantDisabled`; writer failure → audit `failure` separately and raise `AssistantFailed`
+- [x] T027 Implement `backend/app/api/assistant.py` (`GET /api/assistant/scopes`, `POST /api/assistant/ask`, validation and error codes per contracts/api.md) and register it in `ROUTERS` in `backend/app/main.py`
+- [x] T028 [P] Integration tests in `backend/tests/integration/test_assistant_api.py`: per-role allow/deny, 422 on empty and 1001-char questions, 404 unknown case, 503 when disabled, 502 when the writer raises or returns bad output, audit entry written with counts and without question text, writer receives no tools
 
 **Checkpoint**: the pipeline answers with FakeWriter end to end; all pytest suites green.
 
@@ -86,7 +86,7 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 ### Tests for User Story 1
 
-- [ ] T029 [P] [US1] Service test in `backend/tests/integration/test_assistant_scenarios.py::test_combined_a101`: real index + real MCP + FakeWriter scripted with the expected parts; asserts the addendum passage and the contract s.4 passage are both retrieved with correct standing, the meeting part is verified against MCP `display`, and the answer carries both sources
+- [x] T029 [P] [US1] Service test in `backend/tests/integration/test_assistant_scenarios.py::test_combined_a101`: real index + real MCP + FakeWriter scripted with the expected parts; asserts the addendum passage and the contract s.4 passage are both retrieved with correct standing, the meeting part is verified against MCP `display`, and the answer carries both sources
 - [ ] T030 [P] [US1] Frontend test `frontend/src/pages/Assistant.test.tsx`: renders scope picker, submits, shows parts with source badges, an "unverified" flag for an unverified part, and the retrieved-passages panel
 
 ### Implementation for User Story 1
@@ -105,8 +105,8 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 **Independent Test**: ask, change the meeting with the CLI, ask again; compare answers and the index file hash.
 
-- [ ] T034 [P] [US2] Scenario test `test_assistant_scenarios.py::test_meeting_update_without_reindex`: hash and mtime of `kb_index.json` before; change temp `meetings.json` via `set_meeting`; ask again; meeting `display` = "14.05.2030 11:30 (שעון ישראל)"; addendum passage still cited; hash and mtime unchanged
-- [ ] T035 [US2] Make sure the service never caches meeting results (one MCP call per case question) and add a log line with the call duration in `backend/app/modules/assistant/meetings.py`
+- [x] T034 [P] [US2] Scenario test `test_assistant_scenarios.py::test_meeting_update_without_reindex`: hash and mtime of `kb_index.json` before; change temp `meetings.json` via `set_meeting`; ask again; meeting `display` = "14.05.2030 11:30 (שעון ישראל)"; addendum passage still cited; hash and mtime unchanged
+- [x] T035 [US2] Make sure the service never caches meeting results (one MCP call per case question) and add a log line with the call duration in `backend/app/modules/assistant/meetings.py`
 
 ---
 
@@ -116,8 +116,8 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 **Independent Test**: ask the combined question on B-202 and a payment question on A-101.
 
-- [ ] T036 [P] [US3] Scenario tests in `test_assistant_scenarios.py`: `test_b202_partial` (MCP `none` reaches the writer as "אין פגישה מתוכננת בתיק זה"; no date in any part), `test_no_source_payment_terms` (no part cites a passage for payment; `not_found` non-empty), `test_mcp_unavailable` (document part still answered, meeting `unavailable`)
-- [ ] T037 [US3] Strengthen the system prompt in `backend/app/modules/assistant/llm.py` for missing information (state what was not found, answer the rest, never guess a date or clause) and for the `none` / `unavailable` meeting states
+- [x] T036 [P] [US3] Scenario tests in `test_assistant_scenarios.py`: `test_b202_partial` (MCP `none` reaches the writer as "אין פגישה מתוכננת בתיק זה"; no date in any part), `test_no_source_payment_terms` (no part cites a passage for payment; `not_found` non-empty), `test_mcp_unavailable` (document part still answered, meeting `unavailable`)
+- [x] T037 [US3] Strengthen the system prompt in `backend/app/modules/assistant/llm.py` for missing information (state what was not found, answer the rest, never guess a date or clause) and for the `none` / `unavailable` meeting states
 
 ---
 
@@ -127,8 +127,8 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 **Independent Test**: in A-101 ask "האם תקופת ההודעה המוקדמת היא 90 ימים?" and inspect retrieved passages.
 
-- [ ] T038 [P] [US4] Scenario test `test_assistant_scenarios.py::test_case_isolation_90_days`: every passage in `retrieved` and in the FakeWriter's recorded request has `case_id == "A-101"`
-- [ ] T039 [US4] Add a defensive assertion in `backend/app/modules/assistant/service.py` that every passage sent to the writer matches the request scope (raise → 500, never send)
+- [x] T038 [P] [US4] Scenario test `test_assistant_scenarios.py::test_case_isolation_90_days`: every passage in `retrieved` and in the FakeWriter's recorded request has `case_id == "A-101"`
+- [x] T039 [US4] Add a defensive assertion in `backend/app/modules/assistant/service.py` that every passage sent to the writer matches the request scope (raise → 500, never send)
 
 ---
 
@@ -138,9 +138,9 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 **Independent Test**: public scope, one covered and one uncovered question.
 
-- [ ] T040 [US5] Fetch and store verbatim passages in `data/kb/public/kolzchut-notice.md` (Kol Zchut, "הודעה מוקדמת לפיטורים") and `data/kb/public/law-advance-notice.md` (חוק הודעה מוקדמת לפיטורים ולהתפטרות, he.wikisource.org), with front matter per data-model.md Public source.source_id, .name, .publisher, .url, .accessed
+- [x] T040 [US5] Fetch and store verbatim passages in `data/kb/public/kolzchut-notice.md` (Kol Zchut, "הודעה מוקדמת לפיטורים") and `data/kb/public/law-advance-notice.md` (חוק הודעה מוקדמת לפיטורים ולהתפטרות, he.wikisource.org), with front matter per data-model.md Public source.source_id, .name, .publisher, .url, .accessed
 - [ ] T041 [P] [US5] Write `sources.md` at the repository root: for each source name, publisher, link, access date, what was copied, license note and retrieval instructions (FR-011)
-- [ ] T042 [P] [US5] Scenario tests `test_assistant_scenarios.py::test_public_answer` and `::test_public_not_covered`: public scope retrieves only public passages; source fields include `url`; meeting is `null`; no MCP call is made
+- [x] T042 [P] [US5] Scenario tests `test_assistant_scenarios.py::test_public_answer` and `::test_public_not_covered`: public scope retrieves only public passages; source fields include `url`; meeting is `null`; no MCP call is made
 - [ ] T043 [US5] Show public-source badges (name · publisher · link) in `frontend/src/pages/Assistant.tsx`
 
 ---
