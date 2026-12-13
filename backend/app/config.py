@@ -1,4 +1,4 @@
-"""Application settings, read from environment variables and LegalDesk/.env."""
+"""Application settings, read from environment variables and the repo-root .env."""
 
 from functools import lru_cache
 from pathlib import Path
