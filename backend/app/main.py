@@ -5,14 +5,14 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
-from app.api import assistant, audit, auth, health, users
+from app.api import assistant, audit, auth, cases, health, users
 from app.config import get_settings
 from app.errors import install_error_handlers
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 API_PREFIX = "/api"
 # Every router the app serves. Tests walk this list to check each route is guarded.
-ROUTERS = [health.router, auth.router, users.router, audit.router, assistant.router]
+ROUTERS = [health.router, auth.router, users.router, audit.router, assistant.router, cases.router]
 
 
 def create_app() -> FastAPI:

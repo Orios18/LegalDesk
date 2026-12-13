@@ -66,8 +66,10 @@ def t3_last_partner(
     return None
 
 
-# Actions whose resource is one case (feature 002).
-CASE_ACTIONS = {Action.ASSISTANT_CASE_ASK}
+# Actions whose resource is one case (feature 002). For those in CASE_REQUIRED a case id must be
+# given; case.read without one is the case list, filtered per case by the caller.
+CASE_ACTIONS = {Action.ASSISTANT_CASE_ASK, Action.CASE_READ}
+CASE_REQUIRED = {Action.ASSISTANT_CASE_ASK}
 
 
 def t4_assigned_case(actor: User, action: Action, scope: Scope, case_id: str | None) -> str | None:
@@ -76,7 +78,7 @@ def t4_assigned_case(actor: User, action: Action, scope: Scope, case_id: str | N
     if action not in CASE_ACTIONS:
         return None
     if case_id is None:
-        return "case_required"
+        return "case_required" if action in CASE_REQUIRED else None
     if scope == Scope.ASSIGNED_CASES and not cases_registry.is_assigned(actor.username, case_id):
         return "not_assigned"
     return None

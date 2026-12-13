@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ApiError,
   assistantEndpoints,
@@ -132,16 +133,19 @@ export function Assistant() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [params] = useSearchParams();
+  const requestedCase = params.get("case");
 
   useEffect(() => {
     assistantEndpoints
       .scopes()
       .then((s) => {
         setScopes(s);
-        setScope(s.cases[0]?.case_id ?? (s.public ? PUBLIC : ""));
+        const preselected = s.cases.find((c) => c.case_id === requestedCase)?.case_id;
+        setScope(preselected ?? s.cases[0]?.case_id ?? (s.public ? PUBLIC : ""));
       })
       .catch(() => setError(he.genericError));
-  }, []);
+  }, [requestedCase]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();

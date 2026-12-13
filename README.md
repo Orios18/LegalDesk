@@ -9,7 +9,7 @@ instead of guessed.
 
 Course project (Kinneret), built with Spec-Driven Development (Spec Kit): RAG over the case
 documents + a real MCP server for the case-management system.
-All cases, people and documents are fictional.
+All cases, clients and documents are fictional; the three demo users carry the team members' names.
 
 | Submission file | What it is |
 |---|---|
@@ -59,8 +59,8 @@ FastAPI ── Access (who may ask about which case) ── Audit (every questio
 
 Code map: `backend/app/modules/kb/` (parsing, precedence, index, retrieval) ·
 `backend/app/case_system/` (MCP server, data, CLIs) · `backend/app/modules/assistant/` (MCP
-client, Claude writer, verification, service) · `backend/app/api/assistant.py` ·
-`frontend/src/pages/Assistant.tsx`. Feature 001 (sign-in, roles, audit) is in
+client, Claude writer, verification, service) · `backend/app/api/assistant.py` · `backend/app/api/cases.py` ·
+`frontend/src/pages/Assistant.tsx` · `frontend/src/pages/Cases.tsx`, `Case.tsx`. Feature 001 (sign-in, roles, audit) is in
 `specs/001-foundation/`.
 
 ## Run from a clean clone
@@ -86,9 +86,20 @@ cd backend; $env:DISABLE_SQLALCHEMY_CEXT_RUNTIME='1'; uv run python -m uvicorn a
 cd frontend; npm install; npm run dev       # open http://localhost:5173
 ```
 
-Sign in as `lawyer` (password: `SEED_PASSWORD_LAWYER` in `.env`, demo value `lawyer-demo-pass`)
-and open **עוזר התיקים**. The lawyer is assigned to both mock cases; `partner` can ask about all
-cases, `admin` only about the public sources.
+Demo users (named after the team; passwords are the `SEED_PASSWORD_*` values in `.env`):
+
+| Username | Name | Role | Can see |
+|---|---|---|---|
+| `lawyer` | שי חדד | lawyer | both mock cases (assigned), public sources |
+| `partner` | אורי אזוביב | managing partner | all cases, public sources, users, audit log |
+| `admin` | עמית אמסלם | admin | users, public sources (no case access) |
+
+Sign in as `lawyer` (demo password `lawyer-demo-pass`):
+- **תיקים**: the cases you may access; open one to see its documents, every section with its
+  page, section and legal standing (governing / superseded / not binding), and the next meeting
+  read live from the case-management system (MCP). "שאלה לעוזר על תיק זה" opens the assistant on
+  that case.
+- **עוזר התיקים**: ask a question about one case or the public sources.
 
 The KB index is rebuilt only on request, after changing files under `data/kb/`:
 `cd backend; uv run python -m app.modules.kb.index`.

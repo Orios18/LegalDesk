@@ -38,6 +38,9 @@ ROUTES = [
         Action.USER_PASSWORD_RESET,
     ),
     ("GET", "/api/audit", None, Action.AUDIT_READ),
+    # 002: per-case checks are covered in test_assistant_access.py and test_cases_api.py
+    ("GET", "/api/assistant/scopes", None, Action.ASSISTANT_PUBLIC_ASK),
+    ("GET", "/api/cases", None, Action.CASE_READ),
 ]
 CALLERS = ["managing_partner", "admin", "lawyer", "signed_out", "disabled"]
 

@@ -5,6 +5,8 @@ import { RequirePermission } from "./auth/RequirePermission";
 import { he } from "./i18n/he";
 import { Assistant } from "./pages/Assistant";
 import { Audit } from "./pages/Audit";
+import { Case } from "./pages/Case";
+import { Cases } from "./pages/Cases";
 import { ChangePassword } from "./pages/ChangePassword";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
@@ -21,6 +23,7 @@ function Layout() {
           <NavLink to="/" end>
             {he.nav.home}
           </NavLink>
+          {can("case.read") && <NavLink to="/cases">{he.nav.cases}</NavLink>}
           {can("assistant.public_ask") && <NavLink to="/assistant">{he.nav.assistant}</NavLink>}
           {can("user.list") && <NavLink to="/users">{he.nav.users}</NavLink>}
           {can("audit.read") && <NavLink to="/audit">{he.nav.audit}</NavLink>}
@@ -81,6 +84,22 @@ export function App() {
           element={
             <RequirePermission action="assistant.public_ask">
               <Assistant />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="cases"
+          element={
+            <RequirePermission action="case.read">
+              <Cases />
+            </RequirePermission>
+          }
+        />
+        <Route
+          path="cases/:caseId"
+          element={
+            <RequirePermission action="case.read">
+              <Case />
             </RequirePermission>
           }
         />

@@ -212,3 +212,44 @@ export const assistantEndpoints = {
   ask: (scope: AskScope, question: string) =>
     api<Answer>("POST", "/assistant/ask", { scope, question }),
 };
+
+// ---------------------------------------------------------------- cases overview (002, US6)
+
+export interface CaseSummary {
+  case_id: string;
+  title: string;
+  assigned_lawyers: string[];
+  documents: number;
+}
+
+export interface CaseSection {
+  passage_id: string;
+  page: number;
+  section: string;
+  title: string | null;
+  text: string;
+  standing: Standing;
+  superseded_by: string | null;
+}
+
+export interface CaseDocument {
+  doc_id: string;
+  name: string;
+  type: string;
+  version: string;
+  signature_status: "signed" | "unsigned";
+  sections: CaseSection[];
+}
+
+export interface CaseDetail {
+  case_id: string;
+  title: string;
+  assigned_lawyers: string[];
+  documents: CaseDocument[];
+  meeting: MeetingResult;
+}
+
+export const caseEndpoints = {
+  list: () => api<CaseSummary[]>("GET", "/cases"),
+  get: (caseId: string) => api<CaseDetail>("GET", `/cases/${encodeURIComponent(caseId)}`),
+};

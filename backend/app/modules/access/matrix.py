@@ -84,7 +84,8 @@ MATRIX: dict[Action, dict[Role, Scope]] = {
     Action.CONFLICT_DECIDE: {P: ALL},
     Action.CASE_OPEN: _staff(),
     Action.CASE_ASSIGN: _staff(),
-    Action.CASE_READ: _staff_and_assigned_lawyer(),
+    # 002 delta (US6): no case access for the admin in this MVP, as for assistant.case_ask.
+    Action.CASE_READ: {P: ALL, L: ASSIGNED},
     Action.CASE_SEARCH: _staff_and_assigned_lawyer(),
     Action.CASE_CLOSE: _staff(),
     Action.CASE_PARTY_ADD: _staff_and_assigned_lawyer(),

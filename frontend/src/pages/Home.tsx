@@ -11,11 +11,10 @@ export function Home() {
       <p>
         {he.home.yourRole} <strong>{he.roles[me.role]}</strong>
       </p>
-      {can("assistant.public_ask") && (
-        <p>
-          <Link to="/assistant">{he.nav.assistant}</Link>
-        </p>
-      )}
+      <p className="row">
+        {can("case.read") && <Link to="/cases">{he.nav.cases}</Link>}
+        {can("assistant.public_ask") && <Link to="/assistant">{he.nav.assistant}</Link>}
+      </p>
     </section>
   );
 }

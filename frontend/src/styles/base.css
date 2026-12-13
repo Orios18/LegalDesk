@@ -363,3 +363,43 @@ textarea {
   background: var(--flag-bg);
   margin-block: 0.75rem;
 }
+
+/* ---------------------------------------------------------------- cases (002, US6) */
+
+h3 {
+  font-size: 1.05rem;
+  margin-block: 0 0.5rem;
+}
+
+.case .meeting-card {
+  margin-block: 0.75rem;
+  max-width: 52rem;
+}
+
+.case .doc {
+  margin-block-end: 1rem;
+  max-width: 52rem;
+}
+
+.case .sections {
+  padding-inline-start: 1.25rem;
+}
+
+.case .section .meta {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.case .section blockquote {
+  margin-block: 0.25rem 0.75rem;
+  margin-inline: 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--border);
+}
+
+.case .section.superseded blockquote,
+.case .section.not_binding blockquote {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--border);
+}
