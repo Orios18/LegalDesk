@@ -367,15 +367,11 @@ N/A — one firm (Non-Goals). The only isolation is case-level (I7, I8).
 ## 18. Rollout / Migration Notes
 - **Environment:** local only (demo). Docker Compose with PostgreSQL; backend and frontend run locally. Schema migrations with Alembic from day one.
 - **Seed data:** fictional people (including tricky Hebrew name variants for the G3 test set), three users (one per role), a few cases and documents.
-- **Build order (each step is one Spec Kit feature):**
+- **Build order (each step is one Spec Kit feature; constitution v2.0.0, after the professor's final brief):**
   1. Foundation: project skeleton, DB, migrations, auth, users and roles, Access module, Audit module (W7, W9; I4, I5)
-  2. Intake: Person, CaseParty, duplicate protection (W1; I9)
-  3. Conflict check: normalization, matching, check state machine, partner decision (W2, W3; I6, I10). Includes the G3 name test set
-  4. Cases: open case gate, assignments, search (W4; I1, I3, I7, I11; G1)
-  5. Documents: upload and text extraction (W5)
-  6. Re-check and on_hold (W8; I12)
-  7. AI summary with verifier behind a feature flag (W6; I2, I8)
+  2. Case Q&A Assistant: mock cases A-101 / B-202, case knowledge base with page/section passages and precedence, scope-filtered retrieval (RAG), the MCP tool `get_next_meeting`, public-sources knowledge base, answer verification, the seven acceptance tests (`specs/002-case-qa-assistant/`)
+  - The earlier steps 2–7 (intake, conflict check, cases, documents, re-check, AI summary) are out of the MVP; their invariants are dormant (constitution v2.0.0).
 - **Data migration:** none. There is no import from Drive in the MVP; existing data is entered by hand.
-- **Feature flags:** `AI_SUMMARY_ENABLED` (off when no LLM key is set).
+- **Feature flags:** the assistant is on only when `ANTHROPIC_API_KEY` is set in `.env` (`ASSISTANT_ENABLED` can turn it off).
 - **Extension (A7):** added after step 7 as a separate Spec Kit feature, reading only through the Access and Cases modules.
 - **Demo checklist:** a conflict on a name variant is caught → partner approves → case opens; a lawyer cannot open an unassigned case by URL; the audit view shows all of the above; an AI summary shows verified and flagged segments.

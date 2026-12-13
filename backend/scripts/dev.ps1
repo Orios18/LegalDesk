@@ -1,5 +1,6 @@
-# Starts the database, applies migrations and seeds the three demo users.
-# Run from anywhere:  powershell -File LegalDesk\backend\scripts\dev.ps1
+# Starts the database, applies migrations, seeds the three demo users and builds the
+# knowledge-base index.
+# Run from anywhere:  powershell -File backend\scripts\dev.ps1
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $backend = Join-Path $root "backend"
@@ -31,8 +32,14 @@ try {
     uv sync
     uv run python -m alembic upgrade head
     uv run python -m app.seed
+    uv run python -m app.modules.kb.index
 } finally {
     Pop-Location
+}
+
+if (-not (Select-String -Path (Join-Path $root ".env") -Pattern "^ANTHROPIC_API_KEY=.+" -Quiet)) {
+    Write-Host ""
+    Write-Host "Note: ANTHROPIC_API_KEY is empty in .env, so the assistant is disabled until you set it."
 }
 
 Write-Host ""

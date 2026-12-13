@@ -139,7 +139,7 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 **Independent Test**: public scope, one covered and one uncovered question.
 
 - [x] T040 [US5] Fetch and store verbatim passages in `data/kb/public/kolzchut-notice.md` (Kol Zchut, "הודעה מוקדמת לפיטורים") and `data/kb/public/law-advance-notice.md` (חוק הודעה מוקדמת לפיטורים ולהתפטרות, he.wikisource.org), with front matter per data-model.md Public source.source_id, .name, .publisher, .url, .accessed
-- [ ] T041 [P] [US5] Write `sources.md` at the repository root: for each source name, publisher, link, access date, what was copied, license note and retrieval instructions (FR-011)
+- [x] T041 [P] [US5] Write `sources.md` at the repository root: for each source name, publisher, link, access date, what was copied, license note and retrieval instructions (FR-011)
 - [x] T042 [P] [US5] Scenario tests `test_assistant_scenarios.py::test_public_answer` and `::test_public_not_covered`: public scope retrieves only public passages; source fields include `url`; meeting is `null`; no MCP call is made
 - [x] T043 [US5] Show public-source badges (name · publisher · link) in `frontend/src/pages/Assistant.tsx`
 
@@ -147,11 +147,11 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T044 Write `backend/scripts/run_acceptance.py`: runs the seven tests through the service with real ClaudeWriter and MCP (as the `lawyer` user), rule-checks each result (research R9), restores the meeting, and writes `test-results.md` at the repository root with question, expected, actual answer, sources, retrieved passages (test 5), pass/fail, run date and model
+- [x] T044 Write `backend/scripts/run_acceptance.py`: runs the seven tests through the service with real ClaudeWriter and MCP (as the `lawyer` user), rule-checks each result (research R9), restores the meeting, and writes `test-results.md` at the repository root with question, expected, actual answer, sources, retrieved passages (test 5), pass/fail, run date and model
 - [ ] T045 Run the acceptance script with a real key, review failures, fix prompt/retrieval issues, re-run, and commit `test-results.md` including any remaining failures
-- [ ] T046 [P] Rewrite the root `README.md` (short description, architecture, install, run from a clean clone incl. the index build and Claude credentials, demo script for the seven tests, Windows notes, links to spec.md, plan.md, sources.md, test-results.md)
-- [ ] T047 [P] Make `backend/scripts/dev.ps1` build the KB index; update `docs/design-doc.md` section 18 (build order) to match constitution v2.0.0
-- [ ] T048 Re-copy `specs/002-case-qa-assistant/spec.md` and `plan.md` to the root if they changed; run the full backend and frontend test suites and the quickstart checks (including `git grep "sk-ant-"`)
+- [x] T046 [P] Rewrite the root `README.md` (short description, architecture, install, run from a clean clone incl. the index build and Claude credentials, demo script for the seven tests, Windows notes, links to spec.md, plan.md, sources.md, test-results.md)
+- [x] T047 [P] Make `backend/scripts/dev.ps1` build the KB index; update `docs/design-doc.md` section 18 (build order) to match constitution v2.0.0
+- [x] T048 Re-copy `specs/002-case-qa-assistant/spec.md` and `plan.md` to the root if they changed; run the full backend and frontend test suites and the quickstart checks (including `git grep "sk-ant-"`)
 
 ---
 

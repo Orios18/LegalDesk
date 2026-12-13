@@ -64,10 +64,10 @@ Constitution v2.0.0.
 | I2 / V. Sourced answers only | Every part carries a passage id or `meeting` plus a quote; server verifies verbatim (normalized); default unverified; unverified flagged in UI. Model memory is not a source: the prompt forbids it and a part whose source id is unknown is rejected (moved to `not_found`). | `test_verification.py` (invented quote → unverified; unknown passage id → rejected). |
 | I8 / V. Case isolation | `retrieve(scope, q)` filters passages by `case_id` **before** BM25 scoring; only the filtered list reaches the LLM. | `test_retrieval.py::test_case_filter_before_ranking`; acceptance test 5. |
 | V. Precedence | `standing` computed from metadata: unsigned → `not_binding`; section overridden by a signed document → `superseded`; else `governing`. Recency is never used. | `test_precedence.py` (a newer unsigned draft is never governing). |
-| V. LLM has no tools | Claude is called without tools; the backend calls MCP before calling Claude and passes the meeting as data. | `test_assistant_service.py` asserts the request has no `tools`. |
-| II. Fail closed | LLM error / timeout / refusal / invalid JSON → 502 `assistant_failed`, no answer. MCP unreachable → the meeting part says "could not be retrieved"; never a guessed or cached value. | `test_assistant_service.py` with failing fakes. |
+| V. LLM has no tools | Claude is called without tools; the backend calls MCP before calling Claude and passes the meeting as data. | `test_llm.py::test_request_has_no_tools_and_uses_the_schema` asserts the request has no `tools`. |
+| II. Fail closed | LLM error / timeout / refusal / invalid JSON → 502 `assistant_failed`, no answer. MCP unreachable → the meeting part says "could not be retrieved"; never a guessed or cached value. | `test_llm.py` (refusal, max_tokens, API errors), `test_assistant_api.py` (502 on writer error or empty output), `test_assistant_scenarios.py::test_mcp_unavailable`. |
 | III. One decision point | New actions `assistant.case_ask` (partner all; lawyer assigned) and `assistant.public_ask` (all roles) in the matrix; assignment checked by an Access rule against the mock case registry. | Contract tests per role incl. denied (admin on case, lawyer on unassigned case). |
-| IV. Audit, same transaction | `assistant.ask` entry (who, scope, case id, counts, meeting status) written in the request transaction; never the question text. | `test_assistant_api.py::test_ask_is_audited`; detail check rejects a `question` key. |
+| IV. Audit, same transaction | `assistant.ask` entry (who, scope, case id, counts, meeting status) written in the request transaction; never the question text. | `test_assistant_api.py::test_lawyer_asks_assigned_case` and `test_assistant_scenarios.py::test_combined_a101` check the entry and that it holds no question text. |
 | I7. Assigned cases only | Registry lists assigned lawyer usernames; a lawyer on an unassigned case → 403. | Contract test with a registry fixture. |
 | VI. Hebrew RTL | New page in Hebrew, RTL layout, strings in `i18n/he.ts`. | vitest render test. |
 | VII. Simplicity | One extra process (the MCP server, allowed by v2.0.0), spawned per question over stdio, so no extra terminal. No vector DB, no embedding service. | — |
@@ -115,6 +115,7 @@ backend/
 │   │   ├── store.py               # read/write meetings.json
 │   │   ├── mcp_server.py          # MCP server: one tool, get_next_meeting
 │   │   ├── set_meeting.py         # CLI to change a meeting in the mock data
+│   │   ├── client.py              # how to spawn the server (shared by backend and CLI)
 │   │   └── check_meeting.py       # tiny MCP client CLI to call the tool by hand
 │   ├── modules/
 │   │   ├── kb/
