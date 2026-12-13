@@ -123,3 +123,92 @@ export const endpoints = {
     return api<AuditPage>("GET", `/audit?${q}`);
   },
 };
+
+// ---------------------------------------------------------------- assistant (feature 002)
+
+export type AskScope = { kind: "case"; case_id: string } | { kind: "public" };
+
+export interface AssistantScopes {
+  enabled: boolean;
+  cases: { case_id: string; title: string }[];
+  public: boolean;
+}
+
+export type Standing = "governing" | "superseded" | "not_binding";
+
+export interface CasePassageSource {
+  kind: "passage";
+  passage_id: string;
+  case_id: string;
+  doc_name: string;
+  doc_type: string;
+  version: string;
+  signature_status: "signed" | "unsigned";
+  page: number;
+  section: string;
+  section_title: string | null;
+  standing: Standing;
+  superseded_by: string | null;
+}
+
+export interface PublicPassageSource {
+  kind: "passage";
+  passage_id: string;
+  source_name: string;
+  publisher: string;
+  url: string;
+  accessed: string;
+  section_title: string | null;
+}
+
+export type AnswerSource = CasePassageSource | PublicPassageSource | { kind: "meeting"; tool: string };
+
+export interface AnswerPart {
+  text: string;
+  quote: string;
+  verified: boolean;
+  source: AnswerSource;
+}
+
+export interface MeetingResult {
+  case_id: string;
+  status: "scheduled" | "none" | "unknown_case" | "unavailable";
+  start?: string;
+  timezone?: string;
+  display: string;
+  source: string;
+}
+
+export interface RetrievedPassage {
+  passage_id: string;
+  collection: "case" | "public";
+  case_id: string | null;
+  doc_name: string;
+  doc_type: string | null;
+  version: string | null;
+  signature_status: string | null;
+  page: number | null;
+  section: string | null;
+  section_title: string | null;
+  standing: Standing | null;
+  superseded_by: string | null;
+  url: string | null;
+  publisher: string | null;
+  accessed: string | null;
+  text: string;
+}
+
+export interface Answer {
+  scope: AskScope;
+  parts: AnswerPart[];
+  not_found: string[];
+  meeting: MeetingResult | null;
+  retrieved: RetrievedPassage[];
+  model: string | null;
+}
+
+export const assistantEndpoints = {
+  scopes: () => api<AssistantScopes>("GET", "/assistant/scopes"),
+  ask: (scope: AskScope, question: string) =>
+    api<Answer>("POST", "/assistant/ask", { scope, question }),
+};

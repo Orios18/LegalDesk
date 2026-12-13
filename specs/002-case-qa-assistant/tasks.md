@@ -87,13 +87,13 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 ### Tests for User Story 1
 
 - [x] T029 [P] [US1] Service test in `backend/tests/integration/test_assistant_scenarios.py::test_combined_a101`: real index + real MCP + FakeWriter scripted with the expected parts; asserts the addendum passage and the contract s.4 passage are both retrieved with correct standing, the meeting part is verified against MCP `display`, and the answer carries both sources
-- [ ] T030 [P] [US1] Frontend test `frontend/src/pages/Assistant.test.tsx`: renders scope picker, submits, shows parts with source badges, an "unverified" flag for an unverified part, and the retrieved-passages panel
+- [x] T030 [P] [US1] Frontend test `frontend/src/pages/Assistant.test.tsx`: renders scope picker, submits, shows parts with source badges, an "unverified" flag for an unverified part, and the retrieved-passages panel
 
 ### Implementation for User Story 1
 
-- [ ] T031 [US1] Add assistant API calls and types to `frontend/src/api/client.ts` (contracts/api.md)
-- [ ] T032 [US1] Build `frontend/src/pages/Assistant.tsx`: scope picker (cases + "מקורות ציבוריים"), question box with length limit, answer parts with source badge (document · version · signed/unsigned · page · section, or "מערכת התיקים (MCP)"), unverified flag, `not_found` list, collapsible retrieved passages with full metadata and standing, disabled state when `enabled` is false; Hebrew strings in `frontend/src/i18n/he.ts`
-- [ ] T033 [US1] Add the route and a nav link in `frontend/src/App.tsx` and `frontend/src/pages/Home.tsx`, guarded by `RequirePermission` for either assistant action; RTL styles in `frontend/src/styles/base.css`
+- [x] T031 [US1] Add assistant API calls and types to `frontend/src/api/client.ts` (contracts/api.md)
+- [x] T032 [US1] Build `frontend/src/pages/Assistant.tsx`: scope picker (cases + "מקורות ציבוריים"), question box with length limit, answer parts with source badge (document · version · signed/unsigned · page · section, or "מערכת התיקים (MCP)"), unverified flag, `not_found` list, collapsible retrieved passages with full metadata and standing, disabled state when `enabled` is false; Hebrew strings in `frontend/src/i18n/he.ts`
+- [x] T033 [US1] Add the route and a nav link in `frontend/src/App.tsx` and `frontend/src/pages/Home.tsx`, guarded by `RequirePermission` for either assistant action; RTL styles in `frontend/src/styles/base.css`
 
 **Checkpoint**: US1 demo works in the browser with a real key.
 
@@ -141,7 +141,7 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 - [x] T040 [US5] Fetch and store verbatim passages in `data/kb/public/kolzchut-notice.md` (Kol Zchut, "הודעה מוקדמת לפיטורים") and `data/kb/public/law-advance-notice.md` (חוק הודעה מוקדמת לפיטורים ולהתפטרות, he.wikisource.org), with front matter per data-model.md Public source.source_id, .name, .publisher, .url, .accessed
 - [ ] T041 [P] [US5] Write `sources.md` at the repository root: for each source name, publisher, link, access date, what was copied, license note and retrieval instructions (FR-011)
 - [x] T042 [P] [US5] Scenario tests `test_assistant_scenarios.py::test_public_answer` and `::test_public_not_covered`: public scope retrieves only public passages; source fields include `url`; meeting is `null`; no MCP call is made
-- [ ] T043 [US5] Show public-source badges (name · publisher · link) in `frontend/src/pages/Assistant.tsx`
+- [x] T043 [US5] Show public-source badges (name · publisher · link) in `frontend/src/pages/Assistant.tsx`
 
 ---
 
