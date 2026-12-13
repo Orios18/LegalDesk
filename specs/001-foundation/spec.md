@@ -242,8 +242,9 @@ and sign in as each seed user within 10 minutes.
 - **FR-028**: The system MUST be startable locally from a clean checkout by following a short
   documented sequence, with data structure changes applied through versioned, repeatable
   steps.
-- **FR-029**: A repeatable seed step MUST create one fictional user per role and MUST NOT
-  create duplicates when run again.
+- **FR-029**: A repeatable seed step MUST create one demo user per role and MUST NOT
+  create duplicates when run again. *(Amended 2026-12-13: the demo users carry the team members'
+  own names, at their request; all case and client data stays fictional.)*
 
 ### Key Entities
 

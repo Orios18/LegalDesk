@@ -92,12 +92,14 @@ Not a table: a versioned constant in the Access module (research R6). See
 
 ## Seed data
 
-Three fictional users, upserted by username (idempotent):
+Three demo users, upserted by username (idempotent), named after the team members (their
+choice, 2026-12-13). A seed user that still has the earlier fictional seed name is renamed by the
+next seed run (audited as `user.update`, source `seed`); a name changed in the app is kept.
 
 | Username | Full name | Role |
 |---|---|---|
-| `partner` | דנה לוי | managing_partner |
-| `admin` | יוסי מזרחי | admin |
-| `lawyer` | מיכל אברהם | lawyer |
+| `partner` | אורי אזוביב | managing_partner |
+| `admin` | עמית אמסלם | admin |
+| `lawyer` | שי חדד | lawyer |
 
 Passwords come from `.env` (`SEED_PASSWORD_*`), with demo defaults in `.env.example`.

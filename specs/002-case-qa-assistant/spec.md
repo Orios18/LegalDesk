@@ -158,6 +158,32 @@ question.
 
 ---
 
+### User Story 6 - Browse my cases (Priority: P2)
+
+Besides asking questions, the lawyer can open a list of the cases they may access and, for each
+case, see its title, the lawyers assigned to it, its documents with every section and that
+section's legal standing (governing, superseded, not binding), and the next meeting read live from
+the case-management system. From a case, one click opens the assistant on that case.
+*(Added 2026-12-13 at the team's request.)*
+
+**Why this priority**: it lets the lawyer and the grader check what the assistant can draw on,
+and it shows the precedence and the live meeting outside an answer. It adds no new data.
+
+**Independent Test**: sign in as each role, open the cases page, and open A-101.
+
+**Acceptance Scenarios**:
+
+1. **Given** the lawyer assigned to A-101 and B-202, **When** they open the cases page, **Then**
+   both cases are listed with title, assigned lawyers and number of documents.
+2. **Given** case A-101, **When** the lawyer opens it, **Then** the three documents are shown with
+   type, version and signature status, each section shows page, section and standing, the contract
+   section 4 is marked as superseded by the addendum section 2, the draft is marked not binding,
+   and the next meeting is shown as 12.05.2030 10:00 (Israel time) from the case-management system.
+3. **Given** a lawyer not assigned to a case, or the admin, **When** they request that case,
+   **Then** access is denied (and audited), and the case does not appear in their list.
+
+---
+
 ### Edge Cases
 
 - The question is empty, very long or not in Hebrew: an empty question is rejected; long input is
@@ -233,6 +259,16 @@ question.
 - **FR-017**: If the answer service fails, times out or returns output that cannot be parsed, the
   system MUST show an error and no answer (fail closed).
 - **FR-018**: Questions MUST be limited in length; empty questions MUST be rejected.
+
+**Case overview** *(added 2026-12-13)*
+
+- **FR-020**: Signed-in users MUST be able to list the cases they may access (partner: all;
+  lawyer: assigned cases; admin: none) and open one case to see its title, assigned lawyers, its
+  documents and their sections (page, section, title, text, standing and the overriding section),
+  and the next meeting read live through `get_next_meeting`, with the same access rule as asking
+  about a case.
+- **FR-021**: The case page MUST show the same passages and standing the assistant uses (the
+  built index), and MUST offer to open the assistant on that case.
 
 **Acceptance evidence**
 

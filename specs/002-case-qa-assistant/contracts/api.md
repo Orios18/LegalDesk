@@ -80,3 +80,41 @@ timed out; `display` says the meeting could not be retrieved).
 | 422 | `validation_error` | empty / too long question, bad scope |
 | 503 | `assistant_disabled` | no LLM key configured |
 | 502 | `assistant_failed` | LLM error, timeout, refusal, truncated or invalid output (fail closed; audited `failure`) |
+
+## GET /api/cases *(added 2026-12-13, US6)*
+
+Cases the current user may read (`case.read`): partner → all, lawyer → assigned, admin → `[]`.
+
+**200**
+```json
+[ { "case_id": "A-101", "title": "...", "assigned_lawyers": ["שי חדד"], "documents": 3 } ]
+```
+`assigned_lawyers`: full names of the users whose usernames are listed in the registry (the
+username itself when no such user exists).
+
+## GET /api/cases/{case_id} *(added 2026-12-13, US6)*
+
+**200**
+```json
+{
+  "case_id": "A-101", "title": "...", "assigned_lawyers": ["שי חדד"],
+  "documents": [
+    { "doc_id": "A-101-addendum", "name": "...", "type": "addendum", "version": "1.0",
+      "signature_status": "signed",
+      "sections": [ { "passage_id": "A-101-addendum#p1-s2", "page": 1, "section": "2",
+                      "title": "...", "text": "...", "standing": "governing",
+                      "superseded_by": null } ] }
+  ],
+  "meeting": { "status": "scheduled", "display": "12.05.2030 10:00 (שעון ישראל)",
+               "source": "mcp:get_next_meeting", "...": "..." }
+}
+```
+Documents are ordered contract → addendum → draft; sections by page, then section. `meeting` is
+the live MCP result (`unavailable` when the call fails).
+
+| HTTP | code | When |
+|---|---|---|
+| 401 | `not_authenticated` | no session |
+| 403 | `forbidden` | admin, or lawyer not assigned (audited `denied`) |
+| 404 | `case_not_found` | unknown case id |
+| 503 | `kb_index_missing` | the index was not built |

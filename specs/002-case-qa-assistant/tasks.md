@@ -155,6 +155,19 @@ Repository root holds `backend/`, `frontend/`, `data/`. Backend commands run fro
 
 ---
 
+## Phase 9: User Story 6 - Browse my cases (Priority: P2, added 2026-12-13)
+
+**Goal**: a cases page and a case page showing documents, sections with standing, and the live meeting.
+
+- [x] T049 [US6] Set `case.read` to `{P: ALL, L: ASSIGNED}` in `backend/app/modules/access/matrix.py` and add it to the case actions in `backend/app/modules/access/rules.py` (contracts/access-matrix.md)
+- [x] T050 [US6] Implement `backend/app/modules/cases_registry/overview.py` (list and detail from the registry, the index and the MCP lookup) and `backend/app/api/cases.py` (`GET /api/cases`, `GET /api/cases/{case_id}`), registered in `ROUTERS`
+- [x] T051 [P] [US6] Integration tests `backend/tests/integration/test_cases_api.py`: list per role, A-101 detail (3 documents, contract s.4 superseded by addendum s.2, draft not binding, meeting from MCP), 403 for admin and unassigned lawyer, 404 unknown case
+- [x] T052 [US6] Frontend `frontend/src/pages/Cases.tsx` and `frontend/src/pages/Case.tsx`, nav link, routes guarded by `case.read`, "ask about this case" opening `/assistant?case=<id>`; Hebrew strings in `he.ts`
+- [x] T053 [P] [US6] Frontend test `frontend/tests/Cases.test.tsx`
+- [x] T054 [US6] Seed users renamed to the team members (FR-029 amendment); README and root `spec.md` updated
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
